@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11151d">
+<title>Car-Kiosk</title>
+<style>
+:root{
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:#f5f7fb;background:#11151d;color-scheme:dark;font-size:16px;
+ --bg:#11151d;--surface:#1b212d;--surface-hover:#242e3c;--line:#303946;
+ --ink:#f5f7fb;--muted:#a7b2c2;--accent:#c6fa72;--accent-ink:#17230d;
+ --warning:#ffc976;--blue:#8bbcff;
+}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 78% -25%,#293c42 0,transparent 48%),var(--bg)}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button{transition:background .15s,border-color .15s,transform .15s}
+button:active:not(:disabled){transform:scale(.98)}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}.muted{color:var(--muted);font-size:14px;line-height:1.45}
+header{position:sticky;top:0;z-index:2;padding:18px max(22px,env(safe-area-inset-left));background:#11151deF;border-bottom:1px solid #ffffff12;backdrop-filter:blur(16px)}
+.header-inner{max-width:1370px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--accent);color:var(--accent-ink);font-size:24px;font-weight:900;letter-spacing:-3px;padding-right:3px;box-shadow:0 5px 20px #c6fa7220;flex:none}
+h1{font-size:23px;letter-spacing:-.8px;font-weight:800;line-height:1.1}
+header p{color:var(--muted);margin-top:4px;font-size:12px;font-weight:550}
+.header-actions{display:flex;gap:8px;align-items:center}
+.iconbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;min-width:46px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:10px 13px;font-weight:650;font-size:14px}
+.iconbtn:hover{background:var(--surface-hover);border-color:#596575}.refresh-icon{font-size:25px;line-height:1}.gear{font-size:21px;line-height:1}
+main{max-width:1370px;margin:auto;padding:31px 22px max(38px,env(safe-area-inset-bottom))}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 19px}
+.sectionhead h2{font-size:clamp(28px,4vw,40px);letter-spacing:-1.5px;font-weight:800}
+.sectionhead .muted{font-size:14px;margin-top:5px}
+.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:23px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;min-height:57px;border:1px solid var(--line);border-radius:14px;padding:15px 16px 15px 48px;background:var(--surface);color:var(--ink);font-size:17px}
+.search input::placeholder{color:#8693a6}
+.search svg{position:absolute;left:17px;top:20px;stroke:#a7b2c2;pointer-events:none}
+.status{color:var(--accent);font-size:13px;font-weight:650;display:flex;gap:8px;align-items:center;border:1px solid #384a32;background:#202d24;border-radius:100px;padding:10px 13px;white-space:nowrap}
+.status:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%;box-shadow:0 0 10px currentColor}
+.status.warn{color:var(--warning);border-color:#59442c;background:#31281f}
+.status.error{color:#ff9d9d;border-color:#623b3b;background:#351e24}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.grid>p{grid-column:1/-1;padding:18px 0}
+.guest{display:flex;flex-direction:column;gap:13px;text-align:left;position:relative;min-height:140px;padding:17px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 9px #00000012}
+.guest:hover{background:var(--surface-hover);border-color:#566474}
+.guest:active{border-color:var(--accent);background:#283624}
+.guest-head{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.initials{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:13px;font-size:14px;font-weight:800;background:#303e32;color:#c6fa72}
+.guest:nth-child(4n+2) .initials{background:#26394a;color:#a5ccff}
+.guest:nth-child(4n+3) .initials{background:#443829;color:#ffd099}
+.guest:nth-child(4n+4) .initials{background:#3b3047;color:#e3c3ff}
+.guest-name{font-size:19px;font-weight:750;line-height:1.25;letter-spacing:-.4px;overflow-wrap:anywhere}
+.guest-total{display:flex;gap:5px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff0e;padding-top:10px;font-size:12px;color:var(--muted)}
+.guest-total strong{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap}
+.guest-arrow{display:grid;place-items:center;width:29px;height:29px;background:#303a31;color:var(--accent);font-size:21px;line-height:1;border-radius:10px;flex:none;margin-left:auto}
+.empty{display:grid;gap:14px;justify-items:center;text-align:center;padding:50px 20px;background:var(--surface);border:1px dashed #45515f;border-radius:20px}
+.empty h2{font-size:25px;letter-spacing:-.6px}.empty>p{max-width:330px}
+.empty-icon{display:grid;place-items:center;background:#2b3a2c;color:var(--accent);border-radius:20px;width:68px;height:68px;font-size:29px;font-weight:800;margin-bottom:6px}
+.empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:8px}
+.primary,.secondary,.danger{border:0;border-radius:13px;font-weight:760;min-height:51px;padding:13px 20px}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.primary:hover:not(:disabled){background:#d8ff9a}
+.secondary{background:#303a46;color:var(--ink)}
+.secondary:hover{background:#3c4a59}
+.danger{background:#422b2b;color:#ffadad}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #6b5535;background:#342c21;color:#ffda9f;border-radius:14px;padding:13px 15px;margin-bottom:20px;font-size:14px}
+dialog{width:min(790px,calc(100% - 28px));max-height:calc(100dvh - 28px);border:1px solid #394555;border-radius:26px;padding:0;background:#1a212b;color:var(--ink);box-shadow:0 30px 110px #000b;overflow:auto}
+dialog::backdrop{background:#060a10cb;backdrop-filter:blur(9px)}
+dialog[open]{animation:appear .16s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:25px 27px 20px;border-bottom:1px solid var(--line)}
+.modal-head p{margin-bottom:5px}.modal-head h2{font-size:clamp(25px,4vw,34px);letter-spacing:-1px;overflow-wrap:anywhere;line-height:1.2}
+.close{display:grid;place-items:center;width:48px;height:48px;flex:none;border:1px solid var(--line);background:#28313e;color:var(--ink);border-radius:14px;font-size:28px;line-height:1}
+.modal-body{display:grid;gap:13px;padding:20px 27px}
+.drink{display:grid;grid-template-columns:1fr auto;align-items:center;gap:15px;padding:8px;border:1px solid var(--line);background:#151b24;border-radius:18px}
+.drink.selected{border-color:#698e45;background:#202b21}
+.adddrink{display:flex;align-items:center;gap:15px;text-align:left;min-height:95px;min-width:0;background:#242e3b;border:1px solid #344150;color:var(--ink);border-radius:13px;padding:12px}
+.adddrink:hover{background:#2e3b49}.drink.selected .adddrink{background:#2e3b28;border-color:#4e6840}
+.drink-icon{display:grid;place-items:center;width:61px;height:61px;flex:none;background:#ffffff08;border-radius:15px;font-size:34px}
+.drink-text{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.drink-name{font-size:21px;line-height:1.2;font-weight:780;letter-spacing:-.3px;overflow-wrap:anywhere}
+.drink-price{font-size:14px;color:#bac5d3}
+.plus{display:grid;place-items:center;width:42px;height:42px;flex:none;background:var(--accent);color:var(--accent-ink);border-radius:12px;font-size:28px;line-height:1;font-weight:650}
+.counter{display:flex;gap:12px;align-items:center;padding-right:9px}
+.minus{width:50px;height:58px;border-radius:13px;background:#2c3745;border:1px solid #3c4857;color:var(--ink);font-size:28px;line-height:1}
+.qty{min-width:27px;text-align:center;font-size:29px;font-weight:800;font-variant-numeric:tabular-nums}
+.modal-footer{display:grid;gap:15px;padding:20px 27px 25px;border-top:1px solid var(--line);background:#151b24}
+.sum{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--muted)}
+.sum strong{font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--ink)}
+.done{width:100%;font-size:21px;min-height:65px}
+.field{display:grid;gap:8px}.field label{font-size:14px;font-weight:700}
+.field input{width:100%;min-height:53px;background:#111820;color:var(--ink);padding:12px 14px;border:1px solid var(--line);border-radius:11px}
+.toast{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;max-width:92%;padding:15px 20px;background:var(--accent);color:var(--accent-ink);border-radius:14px;font-weight:700;box-shadow:0 8px 30px #0008;text-align:center}
+@media(min-width:1100px){header{padding-left:40px;padding-right:40px}main{padding-left:40px;padding-right:40px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media(max-width:650px){header{padding:13px 15px}.brand-mark{width:41px;height:41px;border-radius:12px;font-size:21px}h1{font-size:20px}.iconbtn{min-height:43px;padding:8px}.settings-label{display:none}main{padding:23px 15px}.sectionhead{margin-bottom:14px}.sectionhead h2{font-size:28px}.toolbar{gap:9px;margin-bottom:17px}.search{min-width:145px}.search input{min-height:51px;font-size:15px}.search svg{top:17px}.status{padding:9px;font-size:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.guest{min-height:112px;padding:12px;gap:10px;border-radius:14px}.guest-head{gap:8px}.initials{width:34px;height:34px;border-radius:10px;font-size:12px}.guest-name{font-size:16px}.guest-total{font-size:11px}.guest-total strong{font-size:14px}.guest-arrow{display:none}dialog{border-radius:20px}.modal-head,.modal-body,.modal-footer{padding-left:15px;padding-right:15px}.modal-head{padding-top:19px;padding-bottom:16px}.modal-body{padding-top:15px;padding-bottom:15px;gap:10px}.drink{gap:7px;border-radius:14px;padding:6px}.adddrink{min-height:77px;gap:8px;padding:9px}.drink-icon{width:37px;height:45px;font-size:25px}.drink-name{font-size:17px}.drink-price{font-size:12px}.plus{width:32px;height:36px;font-size:23px}.counter{gap:6px;padding-right:2px}.minus{width:36px;height:45px;font-size:24px}.qty{font-size:23px;min-width:20px}.sum strong{font-size:27px}}
+@media(max-width:360px){.status{white-space:normal}.drink-icon{display:none}.guest-head{flex-direction:column;align-items:flex-start}.guest{min-height:128px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand"><div class="brand-mark" aria-hidden="true">CK</div><div><h1>Car-Kiosk</h1><p>Getränke-Service</p></div></div><div class="header-actions"><button class="iconbtn" id="refresh" aria-label="Aktualisieren" title="Aktualisieren"><span class="refresh-icon" aria-hidden="true">↻</span></button><button class="iconbtn" id="settings" aria-label="Einstellungen"><span class="gear" aria-hidden="true">⚙</span> <span class="settings-label">Einstellungen</span></button></div></div></header>
+<main>
+<div class="notice" id="pending" hidden><span id="pendingText"></span><button class="secondary" id="sync">Jetzt synchronisieren</button></div>
+<div class="sectionhead"><div><h2>Gäste</h2><p class="muted" id="count"></p></div></div>
+<div class="toolbar"><div class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="Gast suchen …" autocomplete="off" aria-label="Gast suchen"></div><span class="status warn" id="status" role="status">Nicht verbunden</span></div>
+
+<div id="guests" class="grid"></div>
+<div class="empty" id="empty"><div class="empty-icon" aria-hidden="true">+</div><h2>Gästeliste laden</h2><p class="muted">Verbinde die App mit deinem Google Sheet.</p><div class="empty-actions"><button class="primary" id="start">Verbindung einrichten</button><button class="secondary" id="demo">App ausprobieren</button></div></div>
+</main>
+<dialog id="orderDialog"><div class="modal-head"><div><p class="muted">Neue Bestellung</p><h2 id="guestName"></h2></div><button class="close" id="cancel" aria-label="Abbrechen">×</button></div><div class="modal-body" id="drinkRows"></div><div class="modal-footer"><div class="sum"><span>Bestellung total</span><strong id="total">CHF 0.00</strong></div><button class="primary done" id="done" disabled>Fertig</button></div></dialog>
+<dialog id="settingsDialog"><form id="configForm"><div class="modal-head"><div><h2>Google Sheets</h2><p class="muted">Einmalig auf diesem Tablet einrichten.</p></div><button type="button" class="close" id="closeSettings" aria-label="Schliessen">×</button></div><div class="modal-body"><div class="field"><label for="url">Web-App-URL</label><input id="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" required></div><div class="field"><label for="key">Zugangsschlüssel</label><input id="key" type="password" required autocomplete="off" placeholder="Schlüssel aus Google Sheets"></div><p class="muted">Der Schlüssel bleibt lokal auf diesem Gerät und gehört nicht in GitHub.</p><p id="configError" role="status" class="muted"></p></div><div class="modal-footer"><button class="primary done" type="submit" id="connect">Verbinden</button></div></form></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), drinks=[{name:'Softgetränk',price:2,icon:'🥤'},{name:'Bier',price:2.5,icon:'🍺'},{name:'Smirnoff',price:2.5,icon:'🍹'}];
+const money=n=>'CHF '+Number(n).toFixed(2);
+const prefix='car-kiosk-v1-';
+let storageOK=true;
+function read(k,f){try{return JSON.parse(localStorage.getItem(prefix+k))??f}catch{return f}}
+function save(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v));return true}catch{storageOK=false;return false}}
+let cfg=read('config',null), cache=read('guests',[]), queue=read('queue',[]), guests=cache, demoMode=false, busy=false, active=null, quantities=[0,0,0], toastTimer;
+function status(msg,kind=''){$('status').textContent=msg;$('status').className='status '+kind}
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
+function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function pendingTotal(name){return queue.filter(o=>o.name===name).reduce((a,o)=>a+o.q.reduce((s,n,i)=>s+n*drinks[i].price,0),0)}
+function render(){
+ const query=$('search').value.trim().toLocaleLowerCase('de-CH'), list=guests.filter(g=>g.name.toLocaleLowerCase('de-CH').includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'de-CH'));
+ $('guests').replaceChildren();$('count').textContent=guests.length?(query?list.length+' von '+guests.length+' Gästen':guests.length+' Gäste'):'';
+ $('empty').hidden=guests.length>0||!!cfg;
+ if(cfg&&!guests.length){$('guests').append(make('p','muted','Keine Gäste geladen. Trage die Namen im Tabellenblatt „Gaeste“ ein und aktualisiere.'))}
+ if(guests.length&&!list.length)$('guests').append(make('p','muted','Keine Gäste gefunden.'));
+ for(const g of list){const pending=demoMode?0:pendingTotal(g.name), b=make('button','guest');b.type='button';const head=make('span','guest-head'), initials=make('span','initials',g.name.trim().split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('').toLocaleUpperCase('de-CH'));initials.setAttribute('aria-hidden','true');head.append(initials,make('span','guest-name',g.name));b.append(head);const meta=make('span','guest-total');meta.append(make('span','',pending?'Offen + erfasst':'Erfasst'),make('strong','',money(g.total+pending)));const arrow=make('span','guest-arrow','+');arrow.setAttribute('aria-hidden','true');meta.append(arrow);b.append(meta);b.onclick=()=>open(g.name);$('guests').append(b)}
+ $('pending').hidden=!queue.length;$('pendingText').textContent=queue.length+' Bestellung(en) warten auf Übermittlung.';$('sync').disabled=busy||!cfg;$('refresh').disabled=busy;
+}
+function open(name){active=name;quantities=[0,0,0];$('guestName').textContent=name;drawDrinks();$('orderDialog').showModal()}
+function drawDrinks(){
+ $('drinkRows').replaceChildren();
+ drinks.forEach((d,i)=>{const row=make('div','drink'), add=make('button','adddrink');add.type='button';add.setAttribute('aria-label',d.name+' hinzufügen');const icon=make('span','drink-icon',d.icon);icon.setAttribute('aria-hidden','true');const title=make('span','drink-text');title.append(make('span','drink-name',d.name),make('span','drink-price',money(d.price)));add.append(icon,title,make('span','plus','+'));row.id='drink'+i;add.onclick=()=>{if(quantities[i]<99){quantities[i]++;updateOrder()}};
+ const counter=make('div','counter'), minus=make('button','minus','−');minus.type='button';minus.id='minus'+i;minus.setAttribute('aria-label',d.name+' entfernen');minus.onclick=()=>{if(quantities[i]>0){quantities[i]--;updateOrder()}};const qty=make('span','qty','0');qty.id='qty'+i;counter.append(minus,qty);row.append(add,counter);$('drinkRows').append(row)});updateOrder()
+}
+function updateOrder(){quantities.forEach((n,i)=>{$('qty'+i).textContent=n;$('minus'+i).disabled=n===0;$('drink'+i).classList.toggle('selected',n>0)});const t=quantities.reduce((s,n,i)=>s+n*drinks[i].price,0);$('total').textContent=money(t);$('done').disabled=t===0}
+function id(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}
+async function api(action,payload={},config=cfg){if(!config)throw Error('Nicht verbunden');const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),22000);try{const r=await fetch(config.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key:config.key,...payload}),signal:controller.signal,redirect:'follow',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!data.ok)throw Error(data.error||'Anfrage fehlgeschlagen');return data}finally{clearTimeout(timer)}}
+function accept(data){if(!Array.isArray(data.guests))throw Error('Ungültige Antwort');guests=data.guests.map(g=>({name:String(g.name),total:Number(g.total)||0}));cache=guests;save('guests',cache)}
+async function sync(){
+ if(busy||!cfg||demoMode)return;
+ busy=true;status('Synchronisiere …');render();
+ try{
+  while(queue.length){const order=queue[0];const data=await api('order',{order});const next=queue.slice(1);if(!save('queue',next))throw Error('Lokaler Speicher nicht verfügbar');queue=next;accept(data);render()}
+  accept(await api('list'));status('Verbunden');render();
+ }catch(e){status(navigator.onLine?'Verbindung prüfen':'Offline','warn');render();if(queue.length)toast('Noch nicht übermittelt – lokal gespeichert.')}
+ finally{busy=false;render()}
+}
+$('done').onclick=()=>{if(!active||!quantities.some(Boolean))return;const name=active,q=quantities.slice(), total=q.reduce((s,n,i)=>s+n*drinks[i].price,0);
+ if(demoMode){const g=guests.find(g=>g.name===name);g.total+=total;$('orderDialog').close();render();toast('Demo: '+money(total));return}
+ if(!cfg){toast('Bitte zuerst Google Sheets verbinden.');return}
+ const next=[...queue,{id:id(),name,q}];if(!save('queue',next)){toast('Speicherfehler! Bestellung nicht erfasst.');return}queue=next;$('orderDialog').close();render();toast('Bestellung erfasst: '+money(total));sync()
+};
+$('cancel').onclick=()=>$('orderDialog').close();$('search').oninput=render;$('refresh').onclick=()=>{if(!cfg){showSettings();return}sync()};$('sync').onclick=sync;
+function showSettings(){if(queue.length){toast('Bitte zuerst offene Bestellungen synchronisieren.');return} $('url').value=cfg?.url||'';$('key').value=cfg?.key||'';$('configError').textContent='';$('settingsDialog').showModal()}
+$('settings').onclick=showSettings;$('start').onclick=showSettings;$('closeSettings').onclick=()=>$('settingsDialog').close();
+$('configForm').onsubmit=async e=>{e.preventDefault();const config={url:$('url').value.trim(),key:$('key').value.trim()};if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(config.url)){$('configError').textContent='Bitte die bereitgestellte Google-Web-App-URL mit /exec verwenden.';return}
+ $('connect').disabled=true;$('configError').textContent='Verbindung wird geprüft …';try{const data=await api('list',{},config);if(!save('config',config))throw Error('Lokaler Speicher nicht verfügbar');cfg=config;demoMode=false;accept(data);$('settingsDialog').close();status('Verbunden');render();toast('Gästeliste geladen.')}catch(err){$('configError').textContent='Verbindung fehlgeschlagen: '+(err.name==='AbortError'?'Zeitüberschreitung':err.message)}finally{$('connect').disabled=false}};
+$('demo').onclick=()=>{demoMode=true;guests=['Anna Muster','Luca Muster','Mia Muster','Noah Muster','Sophie Muster','Leo Muster'].map(name=>({name,total:0}));status('Demo – keine Google-Daten','warn');render()};
+window.addEventListener('online',()=>{if(cfg)sync()});window.addEventListener('offline',()=>{if(cfg)status('Offline','warn')});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg&&queue.length)sync()});setInterval(()=>{if(cfg&&queue.length&&navigator.onLine)sync()},30000);
+render();if(cfg){status('Verbinde …');sync()}
+</script>
+</body>
+</html>
