@@ -98,6 +98,12 @@ dialog[open]{animation:appear .16s ease-out}
 @media(max-width:650px){header{padding:13px 15px}.brand-mark{width:41px;height:41px;border-radius:12px;font-size:21px}h1{font-size:20px}.iconbtn{min-height:43px;padding:8px}.settings-label{display:none}main{padding:23px 15px}.sectionhead{margin-bottom:14px}.sectionhead h2{font-size:28px}.toolbar{gap:9px;margin-bottom:17px}.search{min-width:145px}.search input{min-height:51px;font-size:15px}.search svg{top:17px}.status{padding:9px;font-size:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.guest{min-height:112px;padding:12px;gap:10px;border-radius:14px}.guest-head{gap:8px}.initials{width:34px;height:34px;border-radius:10px;font-size:12px}.guest-name{font-size:16px}.guest-total{font-size:11px}.guest-total strong{font-size:14px}.guest-arrow{display:none}dialog{border-radius:20px}.modal-head,.modal-body,.modal-footer{padding-left:15px;padding-right:15px}.modal-head{padding-top:19px;padding-bottom:16px}.modal-body{padding-top:15px;padding-bottom:15px;gap:10px}.drink{gap:7px;border-radius:14px;padding:6px}.adddrink{min-height:77px;gap:8px;padding:9px}.drink-icon{width:37px;height:45px;font-size:25px}.drink-name{font-size:17px}.drink-price{font-size:12px}.plus{width:32px;height:36px;font-size:23px}.counter{gap:6px;padding-right:2px}.minus{width:36px;height:45px;font-size:24px}.qty{font-size:23px;min-width:20px}.sum strong{font-size:27px}}
 @media(max-width:360px){.status{white-space:normal}.drink-icon{display:none}.guest-head{flex-direction:column;align-items:flex-start}.guest{min-height:128px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Vier Getränke: Bestellabschluss bleibt auch auf kleinen Displays sichtbar. */
+#orderDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#orderDialog .modal-head,#orderDialog .modal-footer{flex-shrink:0}
+#orderDialog .modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:750px){#orderDialog .modal-head{padding-top:16px;padding-bottom:13px}#orderDialog .modal-body{gap:9px;padding-top:12px;padding-bottom:12px}#orderDialog .adddrink{min-height:69px;padding-top:8px;padding-bottom:8px}#orderDialog .drink-icon{height:45px}#orderDialog .modal-footer{padding-top:13px;padding-bottom:16px;gap:10px}#orderDialog .done{min-height:53px}}
 </style>
 </head>
 <body>
@@ -115,13 +121,13 @@ dialog[open]{animation:appear .16s ease-out}
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), drinks=[{name:'Softgetränk',price:2,icon:'🥤'},{name:'Bier',price:2.5,icon:'🍺'},{name:'Smirnoff',price:2.5,icon:'🍹'}];
+const $=id=>document.getElementById(id), drinks=[{name:'Softgetränk',price:2.5,icon:'🥤'},{name:'Bier',price:2.5,icon:'🍺'},{name:'Smirnoff',price:2.5,icon:'🧊'},{name:'Kaffee',price:2.5,icon:'☕'}];
 const money=n=>'CHF '+Number(n).toFixed(2);
 const prefix='car-kiosk-v1-';
 let storageOK=true;
 function read(k,f){try{return JSON.parse(localStorage.getItem(prefix+k))??f}catch{return f}}
 function save(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v));return true}catch{storageOK=false;return false}}
-let cfg=read('config',null), cache=read('guests',[]), queue=read('queue',[]), guests=cache, demoMode=false, busy=false, active=null, quantities=[0,0,0], toastTimer;
+let cfg=read('config',null), cache=read('guests',[]), queue=read('queue',[]), guests=cache, demoMode=false, busy=false, active=null, quantities=drinks.map(()=>0), toastTimer;
 function status(msg,kind=''){$('status').textContent=msg;$('status').className='status '+kind}
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
 function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
@@ -135,7 +141,7 @@ function render(){
  for(const g of list){const pending=demoMode?0:pendingTotal(g.name), b=make('button','guest');b.type='button';const head=make('span','guest-head'), initials=make('span','initials',g.name.trim().split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('').toLocaleUpperCase('de-CH'));initials.setAttribute('aria-hidden','true');head.append(initials,make('span','guest-name',g.name));b.append(head);const meta=make('span','guest-total');meta.append(make('span','',pending?'Offen + erfasst':'Erfasst'),make('strong','',money(g.total+pending)));const arrow=make('span','guest-arrow','+');arrow.setAttribute('aria-hidden','true');meta.append(arrow);b.append(meta);b.onclick=()=>open(g.name);$('guests').append(b)}
  $('pending').hidden=!queue.length;$('pendingText').textContent=queue.length+' Bestellung(en) warten auf Übermittlung.';$('sync').disabled=busy||!cfg;$('refresh').disabled=busy;
 }
-function open(name){active=name;quantities=[0,0,0];$('guestName').textContent=name;drawDrinks();$('orderDialog').showModal()}
+function open(name){active=name;quantities=drinks.map(()=>0);$('guestName').textContent=name;drawDrinks();$('orderDialog').showModal()}
 function drawDrinks(){
  $('drinkRows').replaceChildren();
  drinks.forEach((d,i)=>{const row=make('div','drink'), add=make('button','adddrink');add.type='button';add.setAttribute('aria-label',d.name+' hinzufügen');const icon=make('span','drink-icon',d.icon);icon.setAttribute('aria-hidden','true');const title=make('span','drink-text');title.append(make('span','drink-name',d.name),make('span','drink-price',money(d.price)));add.append(icon,title,make('span','plus','+'));row.id='drink'+i;add.onclick=()=>{if(quantities[i]<99){quantities[i]++;updateOrder()}};
